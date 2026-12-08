@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>ANIME LOG — Your Anime Universe</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg:#090711;
+  --panel:#12101e;
+  --card:#181526;
+  --purple:#a855f7;
+  --pink:#e879f9;
+  --text:#f7f3ff;
+  --muted:#9992aa;
+  --border:#29233a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+header {
+  padding:20px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#090711ee;
+  backdrop-filter:blur(16px);
+}
+.logo {font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span {color:var(--pink)}
+.header-tag {color:var(--muted);font-size:12px}
+main {max-width:1150px;margin:auto;padding:35px 20px}
+.hero {
+  padding:35px;
+  border-radius:25px;
+  background:linear-gradient(115deg,#25123d,#171126 60%,#32164b);
+  border:1px solid #563276;
+  position:relative;
+  overflow:hidden;
+}
+.hero:after {
+  content:"✦";
+  position:absolute;
+  right:8%;top:-40px;
+  font-size:190px;
+  color:#ffffff0c;
+}
+.eyebrow {color:#e9a8ff;font-size:11px;letter-spacing:3px;font-weight:800}
+h1 {font-size:clamp(30px,6vw,52px);margin:14px 0 8px}
+.hero p {color:#c5b7d5;max-width:500px;line-height:1.7}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;
+  margin:25px 0;
+}
+.stat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:19px;
+}
+.stat strong {display:block;font-size:27px;margin-bottom:5px}
+.stat small {color:var(--muted);font-size:11px}
+.stat:first-child strong {color:var(--pink)}
+.toolbar {
+  display:flex;gap:12px;flex-wrap:wrap;
+  align-items:center;margin:30px 0 18px;
+}
+.search {
+  flex:1;min-width:190px;
+  background:var(--panel);
+  color:white;border:1px solid var(--border);
+  padding:14px 17px;border-radius:12px;outline:none;
+}
+.search:focus,.field input:focus,.field textarea:focus {
+  border-color:var(--purple);
+}
+.btn {
+  border:0;border-radius:11px;
+  padding:13px 18px;font-weight:700;
+  background:linear-gradient(120deg,#9333ea,#c026d3);
+  color:white;
+}
+.btn.secondary {
+  background:var(--panel);
+  border:1px solid var(--border);
+}
+.filters {display:flex;gap:8px;flex-wrap:wrap}
+.filter {
+  padding:10px 15px;border-radius:30px;
+  background:var(--panel);color:var(--muted);
+  border:1px solid var(--border);
+}
+.filter.active {background:#7627ad;color:white;border-color:#a855f7}
+.section-head {
+  display:flex;align-items:center;justify-content:space-between;
+  margin:28px 0 16px;
+}
+.section-head h2 {font-size:18px}
+.section-head span {color:var(--muted);font-size:12px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:17px;
+}
+.anime-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:17px;
+  overflow:hidden;
+  transition:.2s;
+}
+.anime-card:hover {transform:translateY(-4px);border-color:#8142ae}
+.poster {
+  height:155px;
+  background:linear-gradient(135deg,#31134c,#17142c,#59236c);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.poster-symbol {font-size:48px;color:#f0c4ff;opacity:.85}
+.poster small {
+  position:absolute;bottom:12px;left:13px;
+  background:#080611bb;padding:6px 9px;border-radius:20px;
+  font-size:10px;
+}
+.card-body {padding:15px}
+.card-body h3 {margin:0 0 7px;font-size:16px}
+.meta {font-size:11px;color:var(--muted)}
+.progress-line {
+  height:5px;background:#30283e;border-radius:8px;margin:13px 0 7px;
+  overflow:hidden;
+}
+.progress-line div {height:100%;background:linear-gradient(90deg,#9333ea,#e879f9)}
+.card-bottom {display:flex;justify-content:space-between;align-items:center}
+.status {font-size:10px;color:#dca7ff}
+.card-actions {display:flex;gap:8px;margin-top:13px}
+.card-actions button {
+  flex:1;padding:8px;border-radius:8px;
+  background:#292039;color:white;border:1px solid var(--border);
+  font-size:11px;
+}
+.empty {
+  grid-column:1/-1;text-align:center;padding:55px 15px;
+  background:var(--panel);border:1px dashed var(--border);
+  border-radius:17px;color:var(--muted);
+}
+.modal {
+  display:none;position:fixed;inset:0;z-index:10;
+  background:#000b;align-items:center;justify-content:center;
+  padding:15px;
+}
+.modal.open {display:flex}
+.dialog {
+  width:100%;max-width:520px;max-height:90vh;overflow:auto;
+  background:#151222;border:1px solid #49345e;
+  padding:25px;border-radius:20px;
+}
+.dialog h2 {margin-top:0}
+.field {margin:14px 0}
+.field label {
+  display:block;font-size:11px;color:#c5b7d5;
+  margin-bottom:7px;font-weight:700;
+}
+.field input,.field textarea,.field select {
+  width:100%;padding:12px;border-radius:10px;
+  background:#0d0b16;color:white;
+  border:1px solid var(--border);outline:none;
+}
+.field textarea {min-height:75px;resize:vertical}
+.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-buttons {display:flex;gap:10px;margin-top:20px}
+.form-buttons button {flex:1}
+footer {text-align:center;color:#716b7d;padding:35px 10px;font-size:11px}
+@media(max-width:600px) {
+  header {padding:17px 20px}
+  .header-tag {display:none}
+  main {padding:22px 14px}
+  .hero {padding:25px 20px}
+  .stats {grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat {padding:15px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .poster {height:125px}
+  .card-body {padding:11px}
+  .card-body h3 {font-size:14px}
+  .form-grid {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">ANIME <span>LOG.</span></div>
+  <div class="header-tag">YOUR PERSONAL ANIME UNIVERSE ✦</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">WELCOME TO YOUR UNIVERSE</div>
+    <h1>Track your anime.<br>Own your journey.</h1>
+    <p>Keep your favourite anime organised. Track episodes, save ratings and build your personal anime collection.</p>
+    <button class="btn" onclick="openModal()">＋ Add anime</button>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong id="total">0</strong><small>TOTAL ANIME</small></div>
+    <div class="stat"><strong id="watched">0</strong><small>COMPLETED</small></div>
+    <div class="stat"><strong id="watching">0</strong><small>WATCHING</small></div>
+    <div class="stat"><strong id="notwatched">0</strong><small>PLAN TO WATCH</small></div>
+  </section>
+
+  <div class="toolbar">
+    <input class="search" id="search" placeholder="⌕  Search anime or genre..." oninput="render()">
+    <button class="btn" onclick="openModal()">＋ Add anime</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter active" data-filter="All" onclick="setFilter('All',this)">All</button>
+    <button class="filter" data-filter="Watched" onclick="setFilter('Watched',this)">Completed</button>
+    <button class="filter" data-filter="Watching" onclick="setFilter('Watching',this)">Watching</button>
+    <button class="filter" data-filter="Not watched" onclick="setFilter('Not watched',this)">Plan to watch</button>
+  </div>
+
+  <div class="section-head">
+    <h2>✦ My Anime Collection</h2>
+    <span id="count">0 titles</span>
+  </div>
+
+  <div class="grid" id="animeGrid"></div>
+</main>
+
+<footer>ANIME LOG © 2026 · MADE FOR ANIME FANS ✦</footer>
+
+<div class="modal" id="modal">
+  <div class="dialog">
+    <h2 id="modalTitle">Add Anime ✦</h2>
+    <form id="animeForm">
+      <input type="hidden" id="editId">
+      <div class="field">
+        <label>ANIME NAME *</label>
+        <input id="name" required placeholder="Enter anime name">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>GENRE</label>
+          <input id="genre" placeholder="Action, Fantasy...">
+        </div>
+        <div class="field">
+          <label>YEAR</label>
+          <input id="year" type="number" placeholder="2026">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>TOTAL EPISODES</label>
+          <input id="episodes" type="number" min="0" placeholder="24">
+        </div>
+        <div class="field">
+          <label>EPISODES WATCHED</label>
+          <input id="progress" type="number" min="0" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>STATUS</label>
+        <select id="status">
+          <option>Not watched</option>
+          <option>Watching</option>
+          <option>Watched</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>MY RATING (0–10)</label>
+        <input id="rating" type="number" min="0" max="10" step=".5" placeholder="9.5">
+      </div>
+      <div class="field">
+        <label>MY NOTES</label>
+        <textarea id="notes" placeholder="Your thoughts about this anime..."></textarea>
+      </div>
+      <div class="form-buttons">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn">Save Anime</button>
+      </div>
+      <button type="button" id="deleteButton" class="btn secondary" style="width:100%;margin-top:10px;display:none" onclick="deleteAnime()">Delete Anime</button>
+    </form>
+  </div>
+</div>
+
+<script>
+let animeList = [];
+let currentFilter = "All";
+
+try {
+  animeList = JSON.parse(localStorage.getItem("animeLogData") || "[]");
+  if (!Array.isArray(animeList)) animeList = [];
+} catch(e) { animeList = []; }
+
+function saveData() {
+  localStorage.setItem("animeLogData", JSON.stringify(animeList));
+}
+
+function setFilter(value, button) {
+  currentFilter = value;
+  document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function render() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const total = animeList.length;
+  document.getElementById("total").textContent = total;
+  document.getElementById("watched").textContent = animeList.filter(a=>a.status==="Watched").length;
+  document.getElementById("watching").textContent = animeList.filter(a=>a.status==="Watching").length;
+  document.getElementById("notwatched").textContent = animeList.filter(a=>a.status==="Not watched").length;
+
+  const items = animeList.filter(a=>
+    (currentFilter==="All" || a.status===currentFilter) &&
+    ((a.name||"").toLowerCase().includes(query) ||
+     (a.genre||"").toLowerCase().includes(query))
+  );
+
+  document.getElementById("count").textContent = items.length+" titles";
+  const grid = document.getElementById("animeGrid");
+
+  if (!items.length) {
+    grid.innerHTML = '<div class="empty"><div style="font-size:35px">✦</div><h3>No anime found</h3><p>Add your first anime to start your collection.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(a=>{
+    const progress = a.episodes > 0 ?
+      Math.min(100,Math.round((a.progress/a.episodes)*100)) : 0;
+    const safeName = escapeHTML(a.name);
+    return `
+      <article class="anime-card">
+        <div class="poster">
+          <span class="poster-symbol">✦</span>
+          <small>${escapeHTML(a.status)}</small>
+        </div>
+        <div class="card-body">
+          <h3>${safeName}</h3>
+          <div class="meta">${escapeHTML(a.genre||"Anime")} · ${escapeHTML(a.year||"Year unknown")}</div>
+          <div class="progress-line"><div style="width:${progress}%"></div></div>
+          <div class="card-bottom">
+            <span class="meta">${Number(a.progress)||0} / ${Number(a.episodes)||0} episodes</span>
+            <span class="status">★ ${escapeHTML(a.rating||"—")}</span>
+          </div>
+          <div class="card-actions">
+            <button onclick="editAnime('${a.id}')">Edit</button>
+            <button onclick="changeEpisode('${a.id}')">+ Episode</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value??"").replace(/[&<>"']/g, c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function openModal() {
+  document.getElementById("animeForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("progress").value=0;
+  document.getElementById("modalTitle").textContent="Add Anime ✦";
+  document.getElementById("deleteButton").style.display="none";
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+}
+
+function editAnime(id) {
+  const a = animeList.find(x=>x.id===id);
+  if (!a) return;
+  openModal();
+  document.getElementById("modalTitle").textContent="Edit Anime ✦";
+  document.getElementById("editId").value=a.id;
+  ["name","genre","year","episodes","progress","status","rating","notes"].forEach(k=>{
+    document.getElementById(k).value=a[k]??"";
+  });
+  document.getElementById("deleteButton").style.display="block";
+}
+
+document.getElementById("animeForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=document.getElementById("editId").value;
+  const episodes=Number(document.getElementById("episodes").value)||0;
+  const progress=Math.max(0,Number(document.getElementById("progress").value)||0);
+  const a={
+    id:id||String(Date.now()),
+    name:document.getElementById("name").value.trim(),
+    genre:document.getElementById("genre").value.trim(),
+    year:document.getElementById("year").value,
+    episodes:episodes,
+    progress:Math.min(progress,episodes||progress),
+    status:document.getElementById("status").value,
+    rating:document.getElementById("rating").value,
+    notes:document.getElementById("notes").value
+  };
+  if (!a.name) return;
+  if (a.status==="Watched" && episodes>0) a.progress=episodes;
+  const index=animeList.findIndex(x=>x.id===id);
+  if(index>=0) animeList[index]=a;
+  else animeList.unshift(a);
+  saveData();
+  render();
+  closeModal();
+});
+
+function changeEpisode(id) {
+  const a=animeList.find(x=>x.id===id);
+  if(!a) return;
+  a.progress++;
+  if(a.episodes>0 && a.progress>=a.episodes) {
+    a.progress=a.episodes;
+    a.status="Watched";
+  } else if(a.status==="Not watched") a.status="Watching";
+  saveData();
+  render();
+}
+
+function deleteAnime() {
+  const id=document.getElementById("editId").value;
+  if(!id || !confirm("Delete this anime?")) return;
+  animeList=animeList.filter(a=>a.id!==id);
+  saveData();
+  render();
+  closeModal();
+}
+
+render();
+</script>
+</body>
+</html>
